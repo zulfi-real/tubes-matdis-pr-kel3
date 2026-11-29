@@ -40,31 +40,6 @@ Untuk Minimum Spanning Tree, folder `algorithms/spanning_tree/` menyediakan Krus
 
 Angka yang berasal dari pemberitaan adalah volume truk saat kejadian (4.000 per hari), rata-rata harian normal NPCT1 (2.500 per hari), batas atas dari Pemprov DKI (sekitar 7.000 per hari), dan jarak dorong pasien (500-700 meter). Semua kapasitas dan jarak lainnya merupakan asumsi ilustratif yang perlu diganti dengan data resmi (PKJI, HCM, Dishub, atau Jasa Marga) sebelum dipakai dalam laporan. Karena itu, hasil project ini bersifat ilustratif untuk keperluan pembelajaran dan bukan prediksi lalu lintas yang sebenarnya.
 
-## Struktur Project
-
-tubes-matdis-pr-kel3/
-├── algorithms/
-│   ├── maxflow/
-│   │   ├── maxflow_core.py      # inti Edmonds-Karp dan Dinic, MaxFlowResult, min-cut (pure Python)
-│   │   ├── edmonds_karp.py      # Edmonds-Karp, didaftarkan ke AlgorithmRegistry
-│   │   ├── dinic.py             # Dinic, didaftarkan ke AlgorithmRegistry
-│   │   ├── push_relabel.py      # Push-Relabel (bisa dijalankan sendiri untuk demo)
-│   │   └── _flow_adapter.py     # adapter ke kerangka template (BaseGraphAlgorithm)
-│   ├── spanning_tree/
-│   │   ├── mst_core.py          # inti Kruskal dan Prim, MSTResult (pure Python)
-│   │   └── kruskal_mst.py       # adapter template untuk Kruskal dan Prim
-│   └── registry.py              # AlgorithmRegistry (bawaan template)
-├── core/                        # kerangka template (BaseGraphAlgorithm, dll.)
-├── cases/
-│   └── scenarios/
-│       ├── case_29_macet_priok_truk.yaml
-│       └── case_30_jalan_darurat_ambulans.yaml
-├── scripts/
-│   ├── run_priok.py             # menjalankan skenario
-│   └── plot_priok.py            # membuat visualisasi graph / hasil
-├── tests/                       # test hasil perhitungan
-└── README.md
-
 ## Referensi
 
 - KOMPAS TV, "Ambulans Terjebak Macet, Inilah Cerita Petugas Medis Dorong Pasien di Tengah Macet Priok", 19 April 2025. https://www.youtube.com/watch?v=teeHTybXUEc
