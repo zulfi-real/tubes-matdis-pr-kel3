@@ -1,32 +1,71 @@
 # ============================================================================
-# Model B: jalur ambulans menuju RSUD Koja (satuan: kendaraan darurat per jam)
-# SEMUA kapasitas adalah ASUMSI ILUSTRATIF. Kapasitas jalan umum dibuat kecil
-# karena arus nyaris berhenti saat macet (sopir truk menempuh 500 m dalam 6 jam).
+# Model B (20 simpul): jalur ambulans menuju RSUD Koja (kendaraan darurat/jam)
+# SIMPUL LAMA (0-5) : dipertahankan utuh sesuai model awal.
+# SIMPUL BARU (6-19): ruas dan simpang nyata sepanjang 4 koridor Priok -> Koja.
+# SEMUA kapasitas adalah ASUMSI ILUSTRATIF.
 # ============================================================================
 case_id: "case_30_jalan_darurat_ambulans"
-title: "Jalan Darurat di Tol untuk Ambulans Menuju RSUD Koja"
+title: "Jalan Darurat di Tol untuk Ambulans Menuju RSUD Koja (20 Simpul)"
 description: >
-  Saat akses Priok macet, sirine ambulans tidak mampu menembus kemacetan dan
-  pasien harus didorong 500-700 meter ke RSUD Koja. Model ini membandingkan
-  arus kendaraan darurat tanpa dan dengan jalan darurat di tol.
+  Saat akses Priok macet, sirine ambulans tidak mampu menembus kemacetan di
+  Jl. Yos Sudarso, Jl. Cilincing, maupun akses tol umum sehingga pasien harus
+  didorong 500-700 meter ke RSUD Koja. Model 20 simpul ini membandingkan arus
+  kendaraan darurat tanpa dan dengan jalan darurat di tol.
 
 nodes:
-  - {id: 0, label: "Lokasi ambulans (Priok)",        pos: [0.0, 2.0]}
-  - {id: 1, label: "Jl. Yos Sudarso",                pos: [2.0, 3.0]}
-  - {id: 2, label: "Jl. Cilincing / RE Martadinata", pos: [2.0, 2.0]}
-  - {id: 3, label: "Akses tol",                      pos: [2.0, 1.0]}
-  - {id: 4, label: "Jalan darurat tol",              pos: [2.0, 0.0]}
-  - {id: 5, label: "RSUD Koja",                      pos: [4.0, 1.5]}
+  # --- 6 simpul asli (ID 0-5) ---
+  - {id: 0,  label: "Lokasi ambulans (Priok)",           pos: [0.0, 2.5]}
+  - {id: 1,  label: "Jl. Yos Sudarso",                   pos: [2.4, 4.0]}
+  - {id: 2,  label: "Jl. Cilincing / RE Martadinata",    pos: [2.4, 3.0]}
+  - {id: 3,  label: "Akses tol",                         pos: [2.8, 1.8]}
+  - {id: 4,  label: "Jalan darurat tol",                 pos: [1.6, 0.6]}
+  - {id: 5,  label: "RSUD Koja",                         pos: [8.0, 2.5]}
+  # --- 14 simpul tambahan koridor Priok -> RSUD Koja (ID 6-19) ---
+  - {id: 6,  label: "Pos 9 Pelabuhan Priok",             pos: [1.2, 4.0]}
+  - {id: 7,  label: "Simpang Enggano",                   pos: [3.8, 4.0]}
+  - {id: 8,  label: "Simpang Plumpang",                  pos: [5.2, 4.0]}
+  - {id: 9,  label: "Jl. Deli / Koja",                   pos: [6.6, 3.7]}
+  - {id: 10, label: "Simpang Jampea",                    pos: [1.2, 3.0]}
+  - {id: 11, label: "Simpang Lagoa",                     pos: [3.8, 3.0]}
+  - {id: 12, label: "Jl. Kramat Jaya",                   pos: [5.2, 3.0]}
+  - {id: 13, label: "Jl. Alur Laut",                     pos: [6.6, 2.8]}
+  - {id: 14, label: "Gerbang Tol Kebon Bawang",          pos: [1.4, 1.8]}
+  - {id: 15, label: "Tol Akses Priok (Lajur Umum)",      pos: [4.6, 1.8]}
+  - {id: 16, label: "Exit Tol Koja Barat",               pos: [6.4, 1.9]}
+  - {id: 17, label: "Bahu Jalan Darurat Tol Priok",      pos: [3.4, 0.6]}
+  - {id: 18, label: "Pintu Bukaan Darurat Koja",         pos: [5.2, 0.6]}
+  - {id: 19, label: "Jalur Prioritas Jl. Walang Baru",   pos: [6.8, 1.0]}
 
 edges:
-  - {from: 0, to: 1, weight: 1.0, capacity: 20}
-  - {from: 0, to: 2, weight: 1.2, capacity: 20}
-  - {from: 0, to: 3, weight: 1.5, capacity: 20}
-  - {from: 0, to: 4, weight: 1.6, capacity: 0}     # jalan darurat belum ada
-  - {from: 1, to: 5, weight: 1.0, capacity: 2}     # macet
-  - {from: 2, to: 5, weight: 1.1, capacity: 2}     # macet
-  - {from: 3, to: 5, weight: 1.2, capacity: 3}     # tol macet
-  - {from: 4, to: 5, weight: 1.3, capacity: 10}    # jalan darurat, bebas macet
+  # --- Koridor 1: Jl. Yos Sudarso (kapasitas efektif 2 per jam, macet parah) ---
+  - {from: 0,  to: 6,  weight: 0.6, capacity: 20}
+  - {from: 6,  to: 1,  weight: 0.8, capacity: 10}
+  - {from: 1,  to: 7,  weight: 0.7, capacity: 5}
+  - {from: 7,  to: 8,  weight: 0.9, capacity: 2}      # titik macet Yos Sudarso
+  - {from: 8,  to: 9,  weight: 0.5, capacity: 4}
+  - {from: 9,  to: 5,  weight: 0.4, capacity: 5}
+
+  # --- Koridor 2: Jl. Cilincing / RE Martadinata (kapasitas efektif 2 per jam) ---
+  - {from: 0,  to: 10, weight: 0.9, capacity: 20}
+  - {from: 10, to: 2,  weight: 0.8, capacity: 10}
+  - {from: 2,  to: 11, weight: 0.7, capacity: 4}
+  - {from: 11, to: 12, weight: 0.8, capacity: 2}      # titik macet Cilincing-Kramat Jaya
+  - {from: 12, to: 13, weight: 0.6, capacity: 4}
+  - {from: 13, to: 5,  weight: 0.5, capacity: 5}
+
+  # --- Koridor 3: Akses tol umum (kapasitas efektif 3 per jam, tol macet) ---
+  - {from: 0,  to: 14, weight: 1.1, capacity: 20}
+  - {from: 14, to: 3,  weight: 1.0, capacity: 12}
+  - {from: 3,  to: 15, weight: 1.2, capacity: 3}      # titik macet lajur tol umum
+  - {from: 15, to: 16, weight: 0.9, capacity: 6}
+  - {from: 16, to: 5,  weight: 0.7, capacity: 6}
+
+  # --- Koridor 4: Jalan darurat tol (0 -> 10 per jam saat dibuka) ---
+  - {from: 0,  to: 4,  weight: 1.3, capacity: 0}      # jalan darurat belum dibuka
+  - {from: 4,  to: 17, weight: 1.1, capacity: 10}
+  - {from: 17, to: 18, weight: 0.8, capacity: 10}
+  - {from: 18, to: 19, weight: 0.5, capacity: 10}
+  - {from: 19, to: 5,  weight: 0.3, capacity: 12}
 
 execution_plan:
   start_node: 0
