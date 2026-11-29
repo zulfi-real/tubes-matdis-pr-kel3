@@ -39,6 +39,7 @@ def load_case(path: Path) -> dict:
         "goal": plan["goal_node"],
         "scenarios": raw.get("scenarios", []),
         "events": plan.get("events", []),
+        "supplies": raw.get("supply_scenarios", []),
     }
 
 
@@ -76,6 +77,20 @@ def run_model_a(case, verbose=False, supply=4000.0):
     return rows
 
 
+def run_supply_sensitivity(case):
+    """Ulangi K1-K8 untuk tiap suplai pada `supply_scenarios` (S->V diganti)."""
+    out = {}
+    for sp in case["supplies"]:
+        rows = {}
+        for sc in case["scenarios"]:
+            ov = list(sc["overrides"]) + [{"edge": [0, 1], "capacity": sp["supply"]}]
+            fe = flow_edges(case["edges"], ov)
+            ek = edmonds_karp(fe, case["start"], case["goal"], case["labels"])
+            rows[sc["id"]] = {"max_flow": ek.value, "queue": max(0.0, sp["supply"] - ek.value), "cut": ek.cut_edges}
+        out[sp["id"]] = {"supply": sp["supply"], "source": sp["source"], "rows": rows}
+    return out
+
+
 def run_model_b(case):
     out = {}
     base = flow_edges(case["edges"])
@@ -96,21 +111,36 @@ def main(argv=None):
     b = load_case(CASE_B)
     labels = a["labels"]
 
-    print("=== MST (jarak km, simpul fisik) ===")
+    print(f"=== MST (jarak km, simpul fisik dari {len(labels)} total simpul) ===")
     mlog = (lambda act, n, **k: print(f"   {act}: {n}")) if args.verbose else None
-    kr = kruskal(mst_edges(a["edges"]), labels, mlog)
-    pr = prim(mst_edges(a["edges"]), 7, labels, mlog)
+    me = mst_edges(a["edges"])
+    kr = kruskal(me, labels, mlog)
+    pr = prim(me, me[0][0], labels, mlog)
     print("Kruskal:", ", ".join(f"{labels[u]}-{labels[v]} ({w:g})" for u, v, w in kr.edges), f"| total {kr.total:.1f} km")
     print("Prim   :", f"total {pr.total:.1f} km")
-    print("Sisi yang membawa aliran tetapi TIDAK masuk MST: Akses tol pelabuhan - Gerbang NPCT1 (A-D), Tol JORR - Akses tol (J-A)")
 
-    print("\n=== Model A: max flow (truk/hari), suplai 4.000 ===")
+    mst_set = {frozenset((u, v)) for u, v, _ in kr.edges}
+    non_mst_flow = [
+        f"{labels[u]} - {labels[v]}"
+        for u, v, w, c in a["edges"]
+        if w > 0 and c > 0 and frozenset((u, v)) not in mst_set
+    ]
+    print("Sisi yang membawa aliran tetapi TIDAK masuk MST:", ", ".join(non_mst_flow))
+
+    print(f"\n=== Model A ({len(labels)} simpul): max flow (truk/hari), suplai 4.000 ===")
     rows = run_model_a(a, args.verbose)
     print(f"{'ID':<4}{'Max flow':>10}{'Antrean':>9}{'EK':>5}{'Dinic':>7}  Min cut")
     for r in rows:
         print(f"{r['id']:<4}{fmt(r['max_flow']):>10}{fmt(r['queue']):>9}{r['ek_augmentations']:>5}{r['dinic_phases']:>7}  {cut_text(labels, r['cut'])}")
 
-    print("\n=== Model B: jalan darurat tol (kendaraan darurat/jam) ===")
+    print("\n=== Sensitivitas suplai: 4.000 (Pelindo) vs 7.000 (Pemprov DKI) ===")
+    sens = run_supply_sensitivity(a)
+    ids = list(sens)
+    print(f"{'ID':<4}" + "".join(f"{'Flow@' + fmt(sens[i]['supply']):>11}{'Antrean@' + fmt(sens[i]['supply']):>15}" for i in ids))
+    for sc in a["scenarios"]:
+        print(f"{sc['id']:<4}" + "".join(f"{fmt(sens[i]['rows'][sc['id']]['max_flow']):>11}{fmt(sens[i]['rows'][sc['id']]['queue']):>15}" for i in ids))
+
+    print(f"\n=== Model B ({len(b['labels'])} simpul): jalan darurat tol (kendaraan darurat/jam) ===")
     mb = run_model_b(b)
     for k, res in mb.items():
         print(f"{k:<22}: {fmt(res.value)} per jam | min cut: {cut_text(b['labels'], res.cut_edges)}")
@@ -120,9 +150,11 @@ def main(argv=None):
         out.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "mst": {"kruskal_total_km": kr.total, "prim_total_km": pr.total,
-                    "edges": [[labels[u], labels[v], w] for u, v, w in kr.edges]},
+                    "edges": [[labels[u], labels[v], w] for u, v, w in kr.edges],
+                    "non_mst_flow_edges": non_mst_flow},
             "model_a": [{**r, "cut": [[labels[u], labels[v], c] for u, v, c in r["cut"]]} for r in rows],
             "model_b": {k: {"max_flow": v.value} for k, v in mb.items()},
+            "sensitivitas_suplai": {i: {"supply": v["supply"], "source": v["source"], "rows": {k: {"max_flow": r["max_flow"], "queue": r["queue"]} for k, r in v["rows"].items()}} for i, v in sens.items()},
         }
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"\n[OK] Ringkasan diekspor ke {out}")
