@@ -1,8 +1,6 @@
 # Analisis Kemacetan Akses Pelabuhan Tanjung Priok dengan Graph Algorithms
 
-> **Status: work in progress.** Project ini masih dikerjakan bersama oleh tim, jadi isi dan struktur repository bisa berubah.
-
-Tugas besar Matematika Diskrit (kelompok 3) ini memodelkan kemacetan akses Pelabuhan Tanjung Priok pada April 2025 sebagai graph atau flow network, lalu menganalisisnya dengan algoritma graph untuk membandingkan beberapa skenario penanganan kemacetan.
+Tugas besar Matematika Diskrit (kelompok 3)
 
 ## Latar Belakang
 
